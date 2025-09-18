@@ -1,0 +1,39 @@
+# docker-compose.yml
+services:
+  web:
+    build: .
+    container_name: simple-php-web
+    ports:
+      - "8080:80"
+    env_file: .env
+    depends_on:
+      - db
+    volumes:
+      - .:/var/www/html
+
+  db:
+    image: mysql:8.0
+    container_name: simple-php-db
+    environment:
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "3306:3306" # প্রড-এ সাধারণত expose কোরো না
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  pma:
+    image: phpmyadmin:latest
+    container_name: simple-php-pma
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+
+volumes:
+  dbdata:
